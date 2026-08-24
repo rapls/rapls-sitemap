@@ -195,6 +195,15 @@ $rules = array(
 	// read. A digit preceded by a letter, digit, hyphen or underscore is part
 	// of an identifier, not a count.
 	'a half-width digit takes no surrounding space (rule 1-9)'       => '/((?<![A-Za-z0-9_-])[0-9]+ [' . $jp . ']|[' . $jp . '] [0-9]+(?![A-Za-z0-9_-]))/u',
+	// Rule 4-1: a loanword of four characters or fewer, counting the ー
+	// itself, keeps the prolonged mark. Only the words this plugin actually
+	// uses are listed — the rule has exceptions in both directions
+	// (コンパイラ, コンテナ) and a general pattern would invent them. A word
+	// added to the catalogue later belongs on this list, which is the point:
+	// one missing ー reads as a different house style rather than as an
+	// error, so nobody reports it. メモリ shipped in 0.1.1 and survived to
+	// 0.1.3 unnoticed.
+	'loanwords keep their ー (rule 4-1)'                              => '/(メモリ|ユーザ|サーバ|ブラウザ|フォルダ|エディタ|コンピュータ|ヘッダ|フッタ|スライダ|パラメータ|フィルタ|プレースホルダ|カスタマイザ|カテゴリ)(?!ー)/u',
 );
 
 foreach ( $rules as $label => $pattern ) {
