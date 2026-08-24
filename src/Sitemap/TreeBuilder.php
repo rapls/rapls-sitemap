@@ -633,16 +633,21 @@ final class TreeBuilder {
 	 * Take the descendants of an ID-excluded menu item with it.
 	 *
 	 * Only `exclude_ids` cascades, exactly as it does in the page tree — naming
-	 * an ID means "not this branch". The others do not: leaving the sitemap's
-	 * own page out of the menu, or dropping one item because its target is
-	 * noindexed, says nothing about what hangs below it, and those children
-	 * surface at the root the way any item with a missing parent does.
+	 * an ID means "not this branch", and `exclude_children` switches that off
+	 * here for the same reason it does there. The others never cascade: leaving
+	 * the sitemap's own page out of the menu, or dropping one item because its
+	 * target is noindexed, says nothing about what hangs below it, and those
+	 * children surface at the root the way any item with a missing parent does.
 	 *
 	 * @param object[] $kept  Items that survived the per-item rules.
 	 * @param object[] $items Every item, so a dropped parent is still known.
 	 * @return object[]
 	 */
 	private function cascade_menu_exclusions( array $kept, array $items ): array {
+		if ( empty( $this->settings['exclude_children'] ) ) {
+			return $kept;
+		}
+
 		$ids = array_map( 'intval', (array) $this->settings['exclude_ids'] );
 		if ( array() === $ids ) {
 			return $kept;
@@ -1486,11 +1491,14 @@ final class TreeBuilder {
 	 * - **Listed in `exclude_ids`.** Removing a page is meant to remove the
 	 *   branch, which is what the settings screen promises and what
 	 *   `exclude_tree` already does for categories. The descendants go too,
-	 *   however deep.
-	 * - **Absent for any other reason** — unpublished, filtered away, or simply
-	 *   the current page kept out of its own list. The child surfaces at the
-	 *   root rather than vanishing, because an orphaned page is still a real
-	 *   page and nobody asked for it to go.
+	 *   however deep — unless `exclude_children` is off, which turns this into
+	 *   the second case and is the only way to hide one page in the middle of
+	 *   a tree without naming every page under it.
+	 * - **Absent for any other reason** — unpublished, filtered away, the
+	 *   current page kept out of its own list, or an excluded parent with
+	 *   `exclude_children` off. The child surfaces at the root rather than
+	 *   vanishing, because an orphaned page is still a real page and nobody
+	 *   asked for it to go.
 	 *
 	 * @param \WP_Post[] $posts Flat post list.
 	 * @return Node[] Root nodes.
@@ -1504,7 +1512,14 @@ final class TreeBuilder {
 		// Only the listed exclusions cascade, and a child dropped this way is
 		// itself an exclusion for the next pass — hence the loop rather than a
 		// single sweep, so a grandchild goes with its grandparent.
-		$cascading = array_flip( array_map( 'intval', (array) $this->settings['exclude_ids'] ) );
+		//
+		// Nothing cascades with the setting off. The excluded pages are already
+		// gone from `$nodes` — the query left them out — so the loop below is
+		// the whole of the descent, and skipping it drops their children to the
+		// root along with every other orphan.
+		$cascading = empty( $this->settings['exclude_children'] )
+			? array()
+			: array_flip( array_map( 'intval', (array) $this->settings['exclude_ids'] ) );
 
 		do {
 			$dropped = false;
@@ -2015,6 +2030,10 @@ final class TreeBuilder {
 			return $this->filter_noindex( true, $id );
 		}
 
+		if ( $this->avada_noindex( $id ) ) {
+			return $this->filter_noindex( true, $id );
+		}
+
 		// Answered from what prime_aioseo() was told to ask about. Both callers
 		// prime before they check, so a miss here means AIOSEO is not active
 		// rather than that the post was never asked about.
@@ -2271,6 +2290,43 @@ final class TreeBuilder {
 		}
 
 		return ! empty( get_post_meta( $id, 'is_noindex', true ) );
+	}
+
+	/**
+	 * Avada's per-page "Index Page" control.
+	 *
+	 * Avada does not give each page option a post meta row. Every one of them
+	 * lives inside a single serialized array under `_fusion`, which is the
+	 * `ROOT` constant on its own `Fusion_Data_PostMeta`, so this is one cached
+	 * read rather than a query — `fetch()` has already primed the meta cache
+	 * for the posts in hand.
+	 *
+	 * The control has two positions and no third: `auto` defers to WordPress or
+	 * to whichever SEO plugin is active, and `no` adds the noindex itself.
+	 * Avada compares for `'no'` exactly (`Avada_Head::modify_wp_robots()`) and
+	 * so does this — an absent key means `auto`, which is not a decision anyone
+	 * made about this page.
+	 *
+	 * Two things Avada does around that comparison are deliberately not copied.
+	 * It returns early when `blog_public` is off, because WordPress noindexes
+	 * the whole site there; reading a site-wide switch would empty the sitemap
+	 * over a setting nobody applied to a page. And it lets a Fusion template
+	 * fill in options the post does not set, which makes a template's value a
+	 * default rather than a mark on this entry — the same reason "noindex every
+	 * date archive" is not read either.
+	 *
+	 * Terms are not asked: Avada's filter reads `$post->ID` from the queried
+	 * object, so a term archive never reaches it whatever its term meta holds.
+	 *
+	 * @param int $id Post ID.
+	 * @return bool
+	 */
+	private function avada_noindex( int $id ): bool {
+		$meta = get_post_meta( $id, '_fusion', true );
+
+		return is_array( $meta )
+			&& isset( $meta['seo_index'] )
+			&& 'no' === $meta['seo_index'];
 	}
 
 	/**

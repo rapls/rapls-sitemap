@@ -550,7 +550,21 @@ final class SettingsPage {
 						id="rapls-sitemap-exclude-ids"
 						name="<?php echo esc_attr( $name . '[exclude_ids]' ); ?>"
 						value="<?php echo esc_attr( implode( ', ', (array) $settings['exclude_ids'] ) ); ?>" />
-					<p class="description"><?php echo esc_html__( 'Comma separated. Children of an excluded page are excluded too.', 'rapls-sitemap' ); ?></p>
+					<p class="description"><?php echo esc_html__( 'Comma separated. Post and page IDs both go here; spaces work as well as commas, so a list pasted from another plugin needs no tidying.', 'rapls-sitemap' ); ?></p>
+					<p>
+						<label>
+							<input type="checkbox" value="1"
+								name="<?php echo esc_attr( $name . '[exclude_children]' ); ?>"
+								<?php checked( ! empty( $settings['exclude_children'] ) ); ?> />
+							<?php echo esc_html__( 'Also exclude the pages filed under them', 'rapls-sitemap' ); ?>
+						</label>
+					</p>
+					<p class="description">
+						<?php echo esc_html__( 'Leave this ticked and naming a parent page removes the whole branch beneath it, however deep — one ID can take a great many pages out of the sitemap, which is easy to do by accident. Untick it to remove only the pages you named; their children move up one level and stay listed.', 'rapls-sitemap' ); ?>
+					</p>
+					<p class="description">
+						<?php echo esc_html__( 'Categories are separate: excluding one always takes its sub-categories with it.', 'rapls-sitemap' ); ?>
+					</p>
 				</td>
 			</tr>
 
@@ -748,7 +762,7 @@ final class SettingsPage {
 						<?php echo esc_html__( 'Entries individually marked noindex', 'rapls-sitemap' ); ?>
 					</label>
 					<p class="description">
-						<?php echo esc_html__( 'Yoast SEO, Rank Math, SEO SIMPLE PACK, SEOPress, The SEO Framework, All in One SEO and the Cocoon theme are read directly. WordPress records nothing about noindex itself, so anything else needs the rapls_sitemap/is_noindex filter. Reading the setting costs one extra query per render, and a second one where All in One SEO is active — it keeps this in a table of its own rather than in post meta.', 'rapls-sitemap' ); ?>
+						<?php echo esc_html__( 'Yoast SEO, Rank Math, SEO SIMPLE PACK, SEOPress, The SEO Framework, All in One SEO and the Cocoon and Avada themes are read directly. WordPress records nothing about noindex itself, so anything else needs the rapls_sitemap/is_noindex filter. Reading the setting costs one extra query per render, and a second one where All in One SEO is active — it keeps this in a table of its own rather than in post meta.', 'rapls-sitemap' ); ?>
 					</p>
 					<p class="description">
 						<?php echo esc_html__( 'What is read is the setting on the entry itself. A default that applies to a whole post type, taxonomy or archive is not: those listings appear only because you chose them on this screen, and an SEO plugin\'s default — Yoast noindexes date archives out of the box — would otherwise empty a list you asked for.', 'rapls-sitemap' ); ?>

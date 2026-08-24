@@ -1,5 +1,5 @@
 {
-    "translation-revision-date": "2026-08-19 03:46:05+0000",
+    "translation-revision-date": "2026-08-24 09:33:18+0000",
     "generator": "rapls-sitemap\/bin\/make-json.php",
     "domain": "messages",
     "locale_data": {
@@ -24,6 +24,9 @@
             ],
             "Add rel=\"nofollow\" to every link": [
                 "すべてのリンクに rel=\"nofollow\" を付ける"
+            ],
+            "Also exclude their child pages": [
+                "子ページもあわせて除外する"
             ],
             "Appearance": [
                 "外観"
@@ -204,6 +207,9 @@
             ],
             "Off": [
                 "オフ"
+            ],
+            "Off leaves the children listed, one level up.": [
+                "オフにすると、子ページは一段上がって一覧に残ります。"
             ],
             "On": [
                 "オン"

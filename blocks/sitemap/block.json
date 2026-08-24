@@ -43,6 +43,10 @@
 			"type": "string",
 			"default": ""
 		},
+		"excludeChildren": {
+			"type": "string",
+			"default": ""
+		},
 		"excludeTerms": {
 			"type": "string",
 			"default": ""

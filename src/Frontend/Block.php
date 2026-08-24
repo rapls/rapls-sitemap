@@ -132,6 +132,7 @@ final class Block {
 			// toggles: forcing a block's own default onto every placement is
 			// wrong for an exclusion in a way it is not for a heading.
 			'excludeIds'      => 'exclude_ids',
+			'excludeChildren' => 'exclude_children',
 			'excludeTerms'    => 'exclude_terms',
 			'excludeUsers'    => 'exclude_users',
 			'dateAfter'       => 'date_after',

@@ -56,6 +56,12 @@ check( 3 === $settings['depth'], 'stored value wins over the default' );
 check( array( 'page', 'post' ) === $settings['post_types'], 'missing keys fall back to defaults' );
 check( ! array_key_exists( 'bogus', $settings ), 'unknown stored keys are dropped' );
 
+// The upgrade path for every default-true switch, and the reason exclude_children
+// is one: an option saved before the key existed carries no answer for it, and
+// falling back to false would quietly restyle — here, reshape — a sitemap that
+// nobody touched.
+check( true === $settings['exclude_children'], 'a switch added after the option was saved keeps its default' );
+
 /* --- the schema survives whatever a filter returns ----------------------- */
 
 /*

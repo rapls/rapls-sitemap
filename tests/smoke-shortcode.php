@@ -80,6 +80,12 @@ check( false === Shortcode::apply_atts( $base, array( 'exclude_current' => 'no' 
 $out = Shortcode::apply_atts( $base, array( 'exclude_ids' => '4 8, 15' ) );
 check( array( 4, 8, 15 ) === $out['exclude_ids'], 'exclusions use the same loose parser as the settings screen' );
 
+// The cascade travels with the list it modifies. A placement that names its own
+// exclusions and cannot say whether they take the branch would be answering
+// half the question with the site's answer to the other half.
+check( true === Shortcode::apply_atts( $base, array() )['exclude_children'], 'the branch goes with the page unless a placement says otherwise' );
+check( false === Shortcode::apply_atts( $base, array( 'exclude_children' => '0' ) )['exclude_children'], 'and a placement can keep the children' );
+
 /* --- the new per-placement attributes ------------------------------------ */
 
 check( 50 === Shortcode::apply_atts( $base, array( 'number' => '50' ) )['max_entries'], 'number caps the list for one placement' );

@@ -617,6 +617,20 @@ check( ! in_array( 'Child', titles( $roots ), true ), 'excluding a grandparent t
 check( ! in_array( 'Grandchild', titles( $roots ), true ), 'and the grandchild below it' );
 check( in_array( 'Standalone', titles( $roots ), true ), 'while an unrelated page is untouched' );
 
+// ...unless the site says otherwise. exclude_children off is the only way to
+// hide one page in the middle of a tree without naming every page under it,
+// and the children it leaves behind land at the root like any other orphan.
+$roots = ( new TreeBuilder( tree_settings( array( 'exclude_ids' => array( 2 ), 'exclude_children' => false ) ) ) )->build();
+check( ! in_array( 'Child', titles( $roots ), true ), 'with the cascade off the named page is still gone' );
+check( in_array( 'Grandchild', titles( $roots ), true ), 'but the page filed under it stays' );
+check( in_array( 'Grandchild', titles( $roots ), true ) && ! in_array( 'Grandchild', titles( $roots[0]->children ), true ), 'and surfaces at the root, since its parent is not there to hold it' );
+
+// Two levels up: the cascade is the whole of the descent, so switching it off
+// leaves a grandchild attached to a child that is still listed.
+$roots = ( new TreeBuilder( tree_settings( array( 'exclude_ids' => array( 1 ), 'exclude_children' => false ) ) ) )->build();
+check( in_array( 'Child', titles( $roots ), true ), 'excluding a grandparent leaves the child' );
+check( array( 'Grandchild' ) === titles( $roots[0]->children ), 'and the grandchild stays nested under that child' );
+
 // The automatic exclusion is a different thing and must not cascade: keeping
 // the sitemap page out of its own list is no reason to hide its children.
 $roots = ( new TreeBuilder( tree_settings( array( 'exclude_self' => 1 ) ) ) )->build();
@@ -1021,6 +1035,36 @@ check( ! in_array( 'Grandchild', $listed, true ), 'the Simplicity key Cocoon inh
 check( in_array( 'Standalone', $listed, true ), 'but Cocoon\'s own 0 wins over a stale Simplicity 1, as Cocoon itself decides it' );
 check( in_array( 'Orphan', $listed, true ), 'a page with no SEO meta at all is kept' );
 
+/* --- Avada's per-page "Index Page" control -------------------------------- */
+
+// Avada gives no page option a row of its own: every one of them sits inside a
+// single serialized array under `_fusion`. Post 10 is the flat post with no SEO
+// meta, so it can carry the array without disturbing the Yoast and Rank Math
+// fixtures beside it.
+$avada = static function ( $meta ) {
+	$GLOBALS['fixture_meta'][10] = array( '_fusion' => $meta );
+
+	return titles(
+		( new TreeBuilder(
+			tree_settings( array( 'post_types' => array( 'post' ), 'group_by_term' => false, 'exclude_noindex' => true ) )
+		) )->build()
+	);
+};
+
+check( ! in_array( 'Newest', $avada( array( 'seo_index' => 'no', 'seo_follow' => 'auto' ) ), true ), 'an Avada entry set to "no" is dropped' );
+
+// The control has two positions and `auto` is the one every untouched page is
+// in. It means "defer to WordPress or the SEO plugin", not "index this", so it
+// is no more a decision about this entry than an absent key would be.
+check( in_array( 'Newest', $avada( array( 'seo_index' => 'auto' ) ), true ), 'while "auto" is not a decision and keeps it' );
+check( in_array( 'Newest', $avada( array( 'header_bg_color' => '#fff' ) ), true ), 'and neither is an array that never mentions the SEO tab' );
+
+// Avada writes '' into `_fusion` before it has anything to store, and the
+// migration path from the old pyre_* keys can leave it that way.
+check( in_array( 'Newest', $avada( '' ), true ), 'an empty value where the array should be is not a verdict either' );
+
+unset( $GLOBALS['fixture_meta'][10] );
+
 /* --- the filter has the last word ---------------------------------------- */
 
 $GLOBALS['rapls_noindex_filter'] = function ( $noindex, $id ) {
@@ -1261,6 +1305,10 @@ check( array() === ( new TreeBuilder( array_merge( $menu, array( 'menu' => '' ) 
 $roots = ( new TreeBuilder( array_merge( $menu, array( 'exclude_ids' => array( 1 ) ) ) ) )->build();
 check( ! in_array( 'About us', titles( $roots ), true ), 'an excluded page drops the item pointing at it' );
 check( ! in_array( 'Our history', titles( $roots ), true ), 'and takes the items nested under it as well' );
+
+$roots = ( new TreeBuilder( array_merge( $menu, array( 'exclude_ids' => array( 1 ), 'exclude_children' => false ) ) ) )->build();
+check( ! in_array( 'About us', titles( $roots ), true ), 'the cascade switches off here too' );
+check( in_array( 'Our history', titles( $roots ), true ), 'leaving the items nested under the excluded one' );
 
 // The others do not cascade, for the same reason they do not in the page tree:
 // leaving the sitemap's own page out says nothing about what hangs below it.

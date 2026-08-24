@@ -139,6 +139,7 @@ final class Shortcode {
 				'show_home',
 				'group_by_term',
 				'nest_terms',
+				'exclude_children',
 				'exclude_current',
 				'exclude_protected',
 				'exclude_noindex',

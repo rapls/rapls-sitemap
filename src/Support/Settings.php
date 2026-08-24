@@ -178,8 +178,16 @@ final class Settings {
 			// "descendants of" by child_of, and a heading for the page you are
 			// already on is noise.
 			'child_of'         => 0,
-			// Post/page IDs to omit, along with their descendants.
+			// Post/page IDs to omit. Whether the pages filed under them go too
+			// is `exclude_children`, below.
 			'exclude_ids'      => array(),
+			// Whether `exclude_ids` reaches an excluded page's descendants.
+			// On by default, because naming a parent almost always means the
+			// branch: a child left behind links into a section the sitemap no
+			// longer shows a way into. Off is for the other case — hiding one
+			// landing page while its children stay listed, which is otherwise
+			// impossible to say without listing every child ID by hand.
+			'exclude_children' => true,
 			// The page the sitemap is rendering on, resolved by for_request().
 			// Kept apart from exclude_ids because it must NOT cascade: leaving
 			// the sitemap page out of its own list is no reason to hide the
@@ -438,6 +446,7 @@ final class Settings {
 				'show_home',
 				'group_by_term',
 				'nest_terms',
+				'exclude_children',
 				'exclude_current',
 				'exclude_protected',
 				'exclude_noindex',

@@ -132,9 +132,10 @@
 			var set = props.setAttributes;
 
 			/** A select whose empty value means "inherit the site setting". */
-			function select( label, key, options ) {
+			function select( label, key, options, help ) {
 				return el( components.SelectControl, {
 					label: label,
+					help: help,
 					value: atts[ key ],
 					options: options,
 					onChange: function ( value ) {
@@ -285,6 +286,12 @@
 								set( { dateBefore: value } );
 							},
 						} ),
+						select(
+							__( 'Also exclude their child pages', 'rapls-sitemap' ),
+							'excludeChildren',
+							INHERIT_BOOL,
+							__( 'Off leaves the children listed, one level up.', 'rapls-sitemap' )
+						),
 						select( __( 'Leave out this page', 'rapls-sitemap' ), 'excludeCurrent', INHERIT_BOOL ),
 						select( __( 'Leave out password-protected entries', 'rapls-sitemap' ), 'excludeProtected', INHERIT_BOOL ),
 						select( __( 'Leave out noindexed entries', 'rapls-sitemap' ), 'excludeNoindex', INHERIT_BOOL )
