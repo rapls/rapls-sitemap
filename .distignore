@@ -1,6 +1,6 @@
 # Files excluded from the distributed plugin (WordPress.org).
-# Runtime stays: src/, assets/, languages/, rapls-sitemap.php, uninstall.php,
-# readme.txt.
+# Runtime stays: src/, assets/, rapls-sitemap.php, uninstall.php, readme.txt.
+# Not languages/ -- see the entry for it below.
 
 /.git
 /.github
@@ -14,6 +14,10 @@ README.md
 
 /docs
 /tests
+
+# Translations are not shipped: WordPress.org builds and serves them from
+# translate.wordpress.org for every locale it has. The sources stay in the
+# repository, and are uploaded there rather than bundled.
 /languages
 /bin
 /node_modules
