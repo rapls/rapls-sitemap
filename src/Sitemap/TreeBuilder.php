@@ -2249,9 +2249,12 @@ final class TreeBuilder {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_col(
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the placeholders are built above; the sniff only reads literals.
 			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- the table prefix and the placeholder list, neither of which can be prepared.
+				// Both sniffs report the query line itself, so both are silenced
+				// here. The prefix and the placeholder list are interpolated
+				// because neither can be prepared, and the `%d`s the sniff finds
+				// missing are in that list, built above — it reads only literals.
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 				"SELECT post_id FROM {$wpdb->prefix}aioseo_posts WHERE robots_default = 0 AND robots_noindex = 1 AND post_id IN ({$placeholders})",
 				$ids
 			)
