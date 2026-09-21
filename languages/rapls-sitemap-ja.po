@@ -5,7 +5,7 @@
 # https://ja.wordpress.org/team/handbook/translation/translation-style-guide/
 msgid ""
 msgstr ""
-"Project-Id-Version: Rapls Sitemap 0.1.3\n"
+"Project-Id-Version: Rapls Sitemap 1.0.0\n"
 "Report-Msgid-Bugs-To: https://raplsworks.com/plugins/rapls-sitemap/\n"
 "PO-Revision-Date: 2026-08-09 10:40+0900\n"
 "Last-Translator: Rapls <https://raplsworks.com/plugins/rapls-sitemap/>\n"
@@ -163,8 +163,8 @@ msgid ""
 "stops short always says so in the output."
 msgstr ""
 "サイトマップは全投稿タイプの全件を一度に取得するため、大規模サイトではこのク"
-"エリがメモリー不足の原因になります。0で上限なしになります。件数を打ち切った場合"
-"は、その旨が出力に必ず表示されます。"
+"エリがメモリー不足の原因になります。0で上限なしになります。件数を打ち切った場"
+"合は、その旨が出力に必ず表示されます。"
 
 #. block.json: description
 #: blocks/sitemap/block.json
@@ -550,6 +550,10 @@ msgstr "ドキュメントツリー"
 #: src/Admin/SettingsPage.php:177
 msgid "Documents"
 msgstr "書類"
+
+#: src/Admin/ReviewPrompt.php:197
+msgid "Don't show this again"
+msgstr "今後表示しない"
 
 #: src/Admin/SettingsPage.php:145 src/Admin/SettingsPage.php:2281
 #: assets/js/block.js:43
@@ -1195,6 +1199,13 @@ msgstr "ランダム"
 msgid "Rapls Sitemap"
 msgstr "Rapls Sitemap"
 
+#: src/Admin/ReviewPrompt.php:190
+msgid ""
+"Rapls Sitemap has been on your site for a week, and your sitemap is live. If "
+"you have a moment, would you write a review on WordPress.org? Reviews are "
+"how other site owners decide whether a plugin is worth trying."
+msgstr "Rapls Sitemap を使い始めて1週間が経ち、サイトマップも公開されています。お時間があれば、WordPress.org にレビューを書いていただけませんか ? ほかのサイト運営者は、レビューを見てプラグインを試すかどうかを決めています。"
+
 #: src/Admin/SupportPanel.php:86
 msgid ""
 "Rapls Sitemap is free and always will be. If it saved you some time, there "
@@ -1524,6 +1535,12 @@ msgstr ""
 "「基本設定」タブで選んだデザインに追加で適用されます。空欄にした項目はデザイ"
 "ン側の指定がそのまま残ります。"
 
+#: src/Admin/ReviewPrompt.php:201
+msgid ""
+"This is asked once. Whichever you choose, including closing this notice, it "
+"will not come back."
+msgstr "このお願いは一度だけです。どれを選んでも、この通知を閉じても、二度と表示されません。"
+
 #: src/Admin/SettingsPage.php:1184
 msgid ""
 "This is how a true kana ordering is possible. Store the reading of each "
@@ -1707,6 +1724,10 @@ msgstr ""
 "Windows は国旗の字形を持たないため、Windows の閲覧者には 🇯🇵 が JP のように2文"
 "字で表示されます。先頭の5つは通常の記号なので、どの環境でも表示されます。"
 
+#: src/Admin/ReviewPrompt.php:194
+msgid "Write a review"
+msgstr "レビューを書く"
+
 #. translators: %s: the name of the WordPress screen that holds the Additional CSS field.
 #: src/Admin/SettingsPage.php:1377
 msgid ""
@@ -1744,10 +1765,11 @@ msgid ""
 "its own rather than in post meta."
 msgstr ""
 "Yoast SEO、Rank Math、SEO SIMPLE PACK、SEOPress、The SEO Framework、All in "
-"One SEO、Cocoon テーマ、Avada テーマは直接読み取ります。WordPress 本体は noindex の情報を持"
-"たないため、それ以外は rapls_sitemap/is_noindex フィルターが必要です。この設"
-"定を有効にすると描画のたびにクエリが1つ増え、All in One SEO が有効なサイトで"
-"はさらに1つ増えます。専用のテーブルに保存しているためです。"
+"One SEO、Cocoon テーマ、Avada テーマは直接読み取ります。WordPress 本体は "
+"noindex の情報を持たないため、それ以外は rapls_sitemap/is_noindex フィルター"
+"が必要です。この設定を有効にすると描画のたびにクエリが1つ増え、All in One "
+"SEO が有効なサイトではさらに1つ増えます。専用のテーブルに保存しているためで"
+"す。"
 
 #: src/Admin/SettingsPage.php:260 src/Admin/SettingsPage.php:287
 msgid "You do not have permission to change these settings."

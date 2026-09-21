@@ -7,6 +7,7 @@
 
 namespace RaplsSitemap;
 
+use RaplsSitemap\Admin\ReviewPrompt;
 use RaplsSitemap\Admin\SettingsPage;
 use RaplsSitemap\Admin\SupportPanel;
 use RaplsSitemap\Frontend\Block;
@@ -86,6 +87,11 @@ final class Plugin {
 		( new Block( $this->cache ) )->register();
 		( new ContentMarker( $this->cache ) )->register();
 		( new LegacyShortcode( $this->cache ) )->register();
+
+		// Outside the is_admin() block on purpose: it notes the first time a
+		// sitemap is shown, which happens on the front end. Its admin half
+		// hooks itself only in the admin.
+		( new ReviewPrompt() )->register();
 
 		if ( is_admin() ) {
 			( new SettingsPage() )->register();

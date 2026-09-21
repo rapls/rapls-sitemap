@@ -365,6 +365,45 @@
 		} );
 	}
 
+	/* --- the one-time review request --------------------------------------- */
+
+	/*
+	 * WordPress's is-dismissible hides a notice on this page and stores
+	 * nothing, so the close button would bring the request back on the next
+	 * load. This records it. The two buttons need none of this — they are
+	 * links that settle on the server — except that "Write a review" opens a
+	 * new tab, so the notice is hidden here too rather than left asking.
+	 *
+	 * Delegated from the document because the notice is printed after this
+	 * script has already run its init, and WordPress moves it around the page.
+	 */
+	document.addEventListener( 'click', function ( event ) {
+		var notice = event.target.closest ? event.target.closest( '#rapls-sitemap-review' ) : null;
+
+		if ( ! notice ) {
+			return;
+		}
+
+		if ( event.target.classList.contains( 'notice-dismiss' ) ) {
+			var body = new FormData();
+			body.append( 'action', notice.getAttribute( 'data-action' ) );
+			body.append( 'nonce', notice.getAttribute( 'data-nonce' ) );
+
+			// keepalive, so closing the notice and leaving at once still lands.
+			window.fetch( notice.getAttribute( 'data-url' ), {
+				method: 'POST',
+				body: body,
+				credentials: 'same-origin',
+				keepalive: true,
+			} );
+			return;
+		}
+
+		if ( event.target.closest( 'a.button-primary' ) ) {
+			notice.style.display = 'none';
+		}
+	} );
+
 	if ( 'loading' === document.readyState ) {
 		document.addEventListener( 'DOMContentLoaded', init );
 	} else {

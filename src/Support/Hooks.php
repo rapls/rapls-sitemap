@@ -99,6 +99,9 @@ final class Hooks {
 	/** Fires after the cached markup has been flushed. */
 	public const CACHE_FLUSHED = 'rapls_sitemap/cache_flushed';
 
+	/** Filter: whether the one-time review request may show (bool). */
+	public const SHOW_REVIEW_PROMPT = 'rapls_sitemap/show_review_prompt';
+
 	/**
 	 * Not instantiable.
 	 */

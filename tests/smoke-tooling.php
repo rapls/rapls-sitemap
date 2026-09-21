@@ -210,8 +210,12 @@ if ( file_exists( $zip ) ) {
  * not a hypothetical: checking this plugin under the folder name
  * `rapls-sitemap-dist` produced 320 TextDomainMismatch errors and nothing else.
  *
- * So the header may be renamed for display — but only to something that still
- * sanitises to the text domain. Everything else here is a field the directory
+ * That check guarded the submission, and the slug is frozen now. What is left
+ * to protect is the display name the directory searches on: the brand first,
+ * then at most two search terms after an en dash, inside the 80 characters the
+ * directory shows, and never another plugin's name — naming a competitor in
+ * the title is a guideline violation, however natural it is for a plugin that
+ * exists to replace two of them. Everything else here is a field the directory
  * either requires or truncates.
  */
 $readme = (string) file_get_contents( $root . '/readme.txt' );
@@ -229,11 +233,13 @@ function meta( $text, $key, $starred ) {
 }
 
 $name  = (string) meta( $plugin, 'Plugin Name', true );
-$slug  = trim( preg_replace( '/[^a-z0-9]+/', '-', strtolower( $name ) ), '-' );
 $title = trim( (string) strtok( $readme, "\n" ), "= \t\r" );
 
-check( 'rapls-sitemap' === $slug, 'the plugin name still sanitises to the slug the directory would assign', $slug );
-check( $slug === meta( $plugin, 'Text Domain', true ), 'and the text domain is that same slug' );
+check( 0 === strpos( $name, 'Rapls Sitemap – ' ), 'the display name leads with the brand and an en dash', $name );
+check( mb_strlen( $name ) <= 80, 'and fits the directory\'s 80 characters', (string) mb_strlen( $name ) );
+check( substr_count( $name, '&' ) <= 1, 'and carries no more than two search terms', $name );
+check( ! preg_match( '/PS Auto Sitemap|WP Sitemap Page/i', $name . ' ' . (string) meta( $readme, 'Tags', false ) ), 'and names no other plugin, nor do the tags' );
+check( 'rapls-sitemap' === meta( $plugin, 'Text Domain', true ), 'the text domain is still the frozen slug' );
 check( $title === $name, 'the readme title and the header name are the same string', "{$title} / {$name}" );
 
 // A version in three places, and a release is wrong if any one of them lags.
@@ -289,9 +295,11 @@ check( $readme_size < 10000, 'readme.txt stays under the directory\'s 10k limit'
 
 // The LICENSE was copied from a sibling plugin and still said "Rapls Relay" on
 // its first line, which nothing in the build or the test suite looked at. GPL
-// asks for the name of the program it covers, and this one is shipped.
+// asks for the name of the program it covers, and this one is shipped. The
+// program is called Rapls Sitemap; what follows the dash in the display name
+// is search terms for the directory, not part of the name.
 $license = trim( (string) strtok( (string) file_get_contents( $root . '/LICENSE' ), "\n" ) );
-check( $license === $name, 'the LICENSE names this plugin and not a sibling', $license );
+check( $license === explode( ' – ', $name )[0], 'the LICENSE names this plugin and not a sibling', $license );
 
 /* --- README.md links point at things the public repository has ----------- */
 

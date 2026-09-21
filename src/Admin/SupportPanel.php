@@ -9,8 +9,10 @@
  *   this plugin does. Nothing here ever runs outside `is_admin()`.
  *
  *   Guideline 11 — advertising in the dashboard is to be avoided, and any
- *   notice must be dismissible and limited in scope. So there is no admin
- *   notice, no dashboard widget, no nag, no "rate us after 7 days" timer. The
+ *   notice must be dismissible and limited in scope. So there is no support
+ *   notice, no dashboard widget and no nag. (The one notice this plugin has is
+ *   the review request in `ReviewPrompt`: once, on its own screen, gone for
+ *   good whichever way it is answered.) The support
  *   link appears in exactly two places a user has to go looking for: the
  *   plugin's own settings screen, and its row on the Plugins screen — the
  *   conventional home for a donate link, alongside "View details".

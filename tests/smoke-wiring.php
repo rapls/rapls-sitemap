@@ -55,9 +55,23 @@ check( isset( $hooks['plugin_row_meta'] ), 'the support link is added to the plu
 check( isset( $hooks['admin_enqueue_scripts'] ), 'the settings screen stylesheet is enqueued through the proper hook' );
 
 // Guideline 10: nothing this plugin adds may reach the front end uninvited.
-foreach ( array( 'wp_footer', 'wp_head', 'admin_notices', 'all_admin_notices', 'wp_dashboard_setup' ) as $forbidden ) {
+foreach ( array( 'wp_footer', 'wp_head', 'all_admin_notices', 'wp_dashboard_setup' ) as $forbidden ) {
 	check( ! isset( $hooks[ $forbidden ] ), sprintf( 'nothing is hooked to %s', $forbidden ) );
 }
+
+// Guideline 11: one admin notice, the one-time review request, and nothing
+// else. It decides for itself that it only prints on this plugin's screen —
+// smoke-admin.php asserts that from the dashboard and every other condition —
+// so what is asserted here is that nothing *else* ever joins it.
+$notices = array();
+foreach ( $hooks['admin_notices'] ?? array() as $callback ) {
+	$notices[] = is_array( $callback ) ? get_class( $callback[0] ) . '::' . $callback[1] : (string) $callback;
+}
+check(
+	array( 'RaplsSitemap\Admin\ReviewPrompt::render' ) === $notices,
+	'the only admin notice is the one-time review request',
+	implode( ', ', $notices )
+);
 
 /* --- cache invalidation is wired to content changes --------------------- */
 
@@ -312,9 +326,9 @@ $leftover  = array();
 
 foreach ( array_unique( $written ) as $option ) {
 	// Not everything shaped like an option name is one. Transient keys expire
-	// on their own, and the two `admin-post.php` actions are hook names that
-	// nothing ever writes to the database.
-	if ( in_array( $option, array( 'rapls_sitemap_html_', 'rapls_sitemap_reset', 'rapls_sitemap_import_ps' ), true ) ) {
+	// on their own, and the `admin-post.php` actions and the review request's
+	// query arg and ajax action are names that nothing writes to the database.
+	if ( in_array( $option, array( 'rapls_sitemap_html_', 'rapls_sitemap_reset', 'rapls_sitemap_import_ps', 'rapls_sitemap_review_answer', 'rapls_sitemap_review_dismiss' ), true ) ) {
 		continue;
 	}
 	if ( false === strpos( $uninstall, "'" . $option . "'" ) ) {

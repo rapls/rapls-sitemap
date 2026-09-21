@@ -148,7 +148,10 @@ function admin_url( $path = '' ) {
 	return 'https://example.test/wp-admin/' . ltrim( $path, '/' );
 }
 
-function add_query_arg( $args, $url = '' ) {
+function add_query_arg( $args, $url = '', $maybe_url = '' ) {
+	if ( ! is_array( $args ) ) {
+		return $maybe_url . '?' . http_build_query( array( $args => $url ) );
+	}
 	return $url . '?' . http_build_query( $args );
 }
 
@@ -202,8 +205,80 @@ function load_plugin_textdomain( $domain, $deprecated = false, $path = '' ) {
 	return true;
 }
 
+// The review request records the first render on the front end, so one block
+// below needs to step outside the admin for a moment.
+$GLOBALS['rapls_is_admin'] = true;
+
 function is_admin() {
+	return $GLOBALS['rapls_is_admin'];
+}
+
+/*
+ * The bootstrap's apply_filters() returns its value untouched. The review
+ * request has a filter that must be able to say no, so this one runs whatever
+ * a test puts in `rapls_live_filters` — and nothing the plugin registers for
+ * itself, which would otherwise start running under every other test here.
+ */
+$GLOBALS['rapls_live_filters'] = array();
+
+function apply_filters( $hook, $value, ...$args ) {
+	foreach ( $GLOBALS['rapls_live_filters'][ $hook ] ?? array() as $callback ) {
+		$value = $callback( $value, ...$args );
+	}
+	return $value;
+}
+
+/** Raised in place of the die() inside wp_send_json_*(). */
+class Rapls_Json extends Exception {}
+
+$GLOBALS['rapls_screen']  = null;
+$GLOBALS['rapls_ajax']    = false;
+
+function get_current_screen() {
+	return $GLOBALS['rapls_screen'];
+}
+
+function wp_doing_ajax() {
+	return $GLOBALS['rapls_ajax'];
+}
+
+function wp_create_nonce( $action ) {
+	return 'nonce-' . $action;
+}
+
+function wp_nonce_url( $url, $action ) {
+	return $url . '&_wpnonce=nonce-' . $action;
+}
+
+function remove_query_arg( $keys, $url = 'https://example.test/wp-admin/options-general.php?page=rapls-sitemap' ) {
+	return $url;
+}
+
+function check_ajax_referer( $action, $query_arg = false ) {
+	$GLOBALS['rapls_ajax_nonce_checked'] = array( $action, $query_arg );
 	return true;
+}
+
+function wp_unslash( $value ) {
+	return $value;
+}
+
+function wp_redirect( $location ) {
+	throw new Rapls_Redirect( $location );
+}
+
+function wp_send_json_success( $data = null ) {
+	throw new Rapls_Json( 'success' );
+}
+
+function wp_send_json_error( $data = null, $status = null ) {
+	throw new Rapls_Json( 'error:' . $status );
+}
+
+if ( ! function_exists( 'esc_html_e' ) ) {
+	function esc_html_e( $text, $domain = 'default' ) {
+		echo esc_html( $text );
+	}
 }
 
 function get_bloginfo( $key ) {
@@ -213,6 +288,7 @@ function get_bloginfo( $key ) {
 require_once __DIR__ . '/lib/bootstrap.php';
 
 use RaplsSitemap\Activator;
+use RaplsSitemap\Admin\ReviewPrompt;
 use RaplsSitemap\Admin\SettingsPage;
 use RaplsSitemap\Admin\SupportPanel;
 use RaplsSitemap\Deactivator;
@@ -601,5 +677,179 @@ check(
 	'wp_set_script_translations() names no local path, so the JSON comes from WordPress.org too',
 	var_export( $GLOBALS['rapls_script_translations'][2] ?? null, true )
 );
+
+/* --- the one-time review request ----------------------------------------- */
+
+/*
+ * Every condition is asserted twice: the request appears when all of them
+ * hold, and does not when any single one fails. A condition that is only
+ * tested in the passing direction is not tested at all — the notice would
+ * still appear, and nothing here would notice.
+ */
+$review      = new ReviewPrompt();
+$own_screen  = (object) array( 'id' => 'settings_page_rapls-sitemap' );
+$week_ago    = time() - ReviewPrompt::AFTER_DAYS * DAY_IN_SECONDS - 60;
+
+$review_state = static function ( array $state ) {
+	update_option( ReviewPrompt::OPTION, $state );
+};
+
+$review_html = static function () use ( $review ) {
+	ob_start();
+	$review->render();
+	return (string) ob_get_clean();
+};
+
+// Nothing stored yet: the first admin page load starts the clock.
+delete_option( ReviewPrompt::OPTION );
+$review->stamp();
+$stamped = ReviewPrompt::state();
+check( null !== $stamped && abs( time() - $stamped['activated_at'] ) < 5, 'the first admin load starts the clock, for a fresh install and an update alike' );
+check( null === $stamped['rendered_at'] && false === $stamped['settled'], 'with nothing rendered and nothing settled' );
+check( true === $GLOBALS['rapls_autoload'][ ReviewPrompt::OPTION ], 'in one autoloaded option, so the front end reads it without a query' );
+
+$review_state( array( 'activated_at' => 12345, 'rendered_at' => null, 'settled' => false ) );
+$review->stamp();
+check( 12345 === ReviewPrompt::state()['activated_at'], 'and a second load leaves the clock alone' );
+
+// The first front-end render, and only the first, is written down.
+$GLOBALS['rapls_is_admin'] = false;
+$marked = '<nav class="rapls-sitemap">x</nav>';
+check( $marked === $review->note_render( $marked ), 'noting a render hands the markup back untouched' );
+check( null !== ReviewPrompt::state()['rendered_at'], 'and records that a sitemap has been shown' );
+
+$review_state( array( 'activated_at' => 12345, 'rendered_at' => 777, 'settled' => false ) );
+$review->note_render( $marked );
+check( 777 === ReviewPrompt::state()['rendered_at'], 'every render after the first writes nothing' );
+
+$review_state( array( 'activated_at' => 12345, 'rendered_at' => null, 'settled' => false ) );
+$GLOBALS['rapls_ajax'] = true;
+$review->note_render( $marked );
+$GLOBALS['rapls_ajax'] = false;
+check( null === ReviewPrompt::state()['rendered_at'], 'an admin-ajax build is not a reader' );
+
+$GLOBALS['rapls_is_admin'] = true;
+$review->note_render( $marked );
+check( null === ReviewPrompt::state()['rendered_at'], 'nor is anything built inside the admin' );
+
+// Rendered before the admin was ever opened (activated from WP-CLI).
+$GLOBALS['rapls_is_admin'] = false;
+delete_option( ReviewPrompt::OPTION );
+$review->note_render( $marked );
+$cli = ReviewPrompt::state();
+check( null !== $cli && null !== $cli['rendered_at'] && $cli['activated_at'] > 0, 'a render with no state yet starts the clock too' );
+$GLOBALS['rapls_is_admin'] = true;
+
+// All conditions hold.
+$GLOBALS['rapls_screen'] = $own_screen;
+$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => $week_ago, 'settled' => false ) );
+$asked = $review_html();
+
+check( false !== strpos( $asked, 'id="rapls-sitemap-review"' ), 'asked on its own screen, a week in, once a sitemap has been shown' );
+check( false !== strpos( $asked, 'is-dismissible' ), 'with a close button' );
+check( 2 === substr_count( $asked, 'class="button' ), 'and exactly two buttons — there is no "later"' );
+check( false !== strpos( $asked, ReviewPrompt::ARG . '=review' ) && false !== strpos( $asked, 'target="_blank"' ), 'the review button settles on the way out, in a new tab' );
+check( false !== strpos( $asked, ReviewPrompt::ARG . '=no' ), 'and so does "don\'t show this again"' );
+check( false !== strpos( $asked, '_wpnonce=nonce-' . ReviewPrompt::ARG ), 'both carry a nonce' );
+check( ! preg_match( '/★|&#9733;|five|5 star|stars?\b/i', $asked ), 'and nothing steers the rating' );
+check( false === strpos( $asked, 'wordpress.org' ), 'the page itself makes no request anywhere — the destination is behind the settle handler' );
+
+// Each condition, failing on its own.
+$failing = array(
+	'another screen (the dashboard)' => function () {
+		$GLOBALS['rapls_screen'] = (object) array( 'id' => 'dashboard' );
+	},
+	'no screen at all' => function () {
+		$GLOBALS['rapls_screen'] = null;
+	},
+	'a user without manage_options' => function () {
+		$GLOBALS['rapls_caps']['manage_options'] = false;
+	},
+	'six days in' => function () use ( $review_state ) {
+		$review_state( array( 'activated_at' => time() - 6 * DAY_IN_SECONDS, 'rendered_at' => time(), 'settled' => false ) );
+	},
+	'no sitemap shown yet' => function () use ( $review_state, $week_ago ) {
+		$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => null, 'settled' => false ) );
+	},
+	'already answered' => function () use ( $review_state, $week_ago ) {
+		$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => $week_ago, 'settled' => true ) );
+	},
+	'no state stored' => function () {
+		delete_option( ReviewPrompt::OPTION );
+	},
+	'the filter saying no' => function () {
+		$GLOBALS['rapls_live_filters']['rapls_sitemap/show_review_prompt'] = array( '__return_false' );
+	},
+);
+
+if ( ! function_exists( '__return_false' ) ) {
+	function __return_false() {
+		return false;
+	}
+}
+
+foreach ( $failing as $label => $break ) {
+	$GLOBALS['rapls_screen']                 = $own_screen;
+	$GLOBALS['rapls_caps']['manage_options'] = true;
+	$GLOBALS['rapls_live_filters'] = array();
+	$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => $week_ago, 'settled' => false ) );
+
+	$break();
+
+	check( '' === $review_html(), 'not asked: ' . $label );
+}
+
+$GLOBALS['rapls_caps']['manage_options'] = true;
+$GLOBALS['rapls_live_filters'] = array();
+$GLOBALS['rapls_screen'] = $own_screen;
+
+// Every way out settles it, for good.
+$outcome = static function ( callable $run ) {
+	try {
+		$run();
+	} catch ( Exception $e ) {
+		return get_class( $e ) . ':' . $e->getMessage();
+	}
+	return 'returned';
+};
+
+$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => $week_ago, 'settled' => false ) );
+$result = $outcome( function () use ( $review ) { $review->handle_ajax_dismiss(); } );
+check( 'Rapls_Json:success' === $result && ReviewPrompt::state()['settled'], 'the close button settles it', $result );
+check( array( ReviewPrompt::AJAX, 'nonce' ) === $GLOBALS['rapls_ajax_nonce_checked'], 'after checking its nonce' );
+check( '' === $review_html(), 'and it does not come back' );
+
+$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => $week_ago, 'settled' => false ) );
+$GLOBALS['rapls_caps']['manage_options'] = false;
+$result = $outcome( function () use ( $review ) { $review->handle_ajax_dismiss(); } );
+$GLOBALS['rapls_caps']['manage_options'] = true;
+check( 'Rapls_Json:error:403' === $result && ! ReviewPrompt::state()['settled'], 'someone without manage_options cannot settle it for the site', $result );
+
+$_GET[ ReviewPrompt::ARG ] = 'review';
+$result = $outcome( function () use ( $review ) { $review->handle_answer(); } );
+check( 'Rapls_Redirect:' . ReviewPrompt::URL === $result, '"Write a review" goes to the review form', $result );
+check( ReviewPrompt::state()['settled'] && ReviewPrompt::ARG === $GLOBALS['rapls_nonce_checked'], 'having checked its nonce and settled it first' );
+
+$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => $week_ago, 'settled' => false ) );
+$_GET[ ReviewPrompt::ARG ] = 'no';
+$result = $outcome( function () use ( $review ) { $review->handle_answer(); } );
+check( 0 === strpos( $result, 'Rapls_Redirect:' ) && false === strpos( $result, 'wordpress.org' ) && ReviewPrompt::state()['settled'], '"don\'t show this again" settles it and stays on the screen', $result );
+
+$review_state( array( 'activated_at' => $week_ago, 'rendered_at' => $week_ago, 'settled' => false ) );
+$GLOBALS['rapls_caps']['manage_options'] = false;
+$result = $outcome( function () use ( $review ) { $review->handle_answer(); } );
+$GLOBALS['rapls_caps']['manage_options'] = true;
+check( 'returned' === $result && ! ReviewPrompt::state()['settled'], 'and neither button works for someone without manage_options' );
+
+unset( $_GET[ ReviewPrompt::ARG ] );
+check( 'returned' === $outcome( function () use ( $review ) { $review->handle_answer(); } ), 'an ordinary admin page load is left alone' );
+
+// The admin half only in the admin; the front-end half everywhere.
+$GLOBALS['rapls_hooks']    = array();
+$GLOBALS['rapls_is_admin'] = false;
+( new ReviewPrompt() )->register();
+check( isset( $GLOBALS['rapls_hooks']['rapls_sitemap/output'] ), 'the front end only listens for the first render' );
+check( array( 'rapls_sitemap/output' ) === array_keys( $GLOBALS['rapls_hooks'] ), 'and hooks nothing else, least of all anything that could print' );
+$GLOBALS['rapls_is_admin'] = true;
 
 summary();

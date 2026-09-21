@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       Rapls Sitemap
+ * Plugin Name:       Rapls Sitemap – HTML Sitemap & Post List
  * Plugin URI:        https://raplsworks.com/plugins/rapls-sitemap/
- * Description:       An HTML sitemap page for readers: pages, posts, categories, authors, archives and navigation menus, from one shortcode or block.
- * Version:           0.1.3
+ * Description:       An HTML sitemap and post list for your readers, placed with a shortcode or block. Your XML sitemap is left untouched.
+ * Version:           1.0.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Rapls
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'RAPLS_SITEMAP_VERSION', '0.1.3' );
+define( 'RAPLS_SITEMAP_VERSION', '1.0.0' );
 define( 'RAPLS_SITEMAP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RAPLS_SITEMAP_URL', plugin_dir_url( __FILE__ ) );
 define( 'RAPLS_SITEMAP_BASENAME', plugin_basename( __FILE__ ) );

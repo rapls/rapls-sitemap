@@ -1,32 +1,31 @@
-=== Rapls Sitemap ===
+=== Rapls Sitemap – HTML Sitemap & Post List ===
 
 Contributors: rapls
 Donate link: https://buymeacoffee.com/rapls
 Tags: html sitemap, sitemap, table of contents, navigation, menu
 Requires at least: 6.3
 Tested up to: 7.1
-Stable tag: 0.1.3
+Stable tag: 1.0.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-An HTML sitemap page for readers: pages, posts, categories, authors, archives and navigation menus, from one shortcode or block.
+An HTML sitemap and post list for your readers, placed with a shortcode or block. Your XML sitemap is left untouched.
 
 == Description ==
 
-**Rapls Sitemap builds the "table of contents" page your visitors use to find things** — your pages in their real hierarchy, your posts under their categories, and as much or as little else as you choose. Drop in the `[rapls_sitemap]` shortcode or the Sitemap block, and the page keeps rebuilding itself as the site grows.
+Rapls Sitemap puts a readable sitemap on a page of your site: a list of your posts and pages that visitors can browse. Add the `[rapls_sitemap]` shortcode or the Sitemap block, and it stays up to date as you publish.
 
-This is a *human-facing* sitemap, not the XML sitemap search engines read. WordPress produces that itself at `wp-sitemap.xml`, and this plugin stays out of its way.
-
-It is a maintained replacement for **PS Auto Sitemap** (closed in 2022) and **WP Sitemap Page**, written from scratch. Both plugins' documented interfaces are reproduced, so an existing sitemap page keeps working without editing its content.
+It is an **HTML sitemap for people, not an XML sitemap for search engines.** WordPress already generates `wp-sitemap.xml`; this plugin leaves it alone.
 
 = Why site owners pick Rapls Sitemap =
 
+* **Moving from PS Auto Sitemap or WP Sitemap Page?** Turn on compatibility and the sitemap page you already have keeps working, without rewriting it. (Off by default.)
 * **One placement, the whole page.** Pages, posts, categories, authors and date archives, one after another under their own headings, from a single shortcode.
-* **Simple to start, deep when you need it.** The settings screen opens on a **Basic** tab holding the eight decisions a sitemap cannot be built without. The rest is one tab away, in panels that open themselves when they hold anything but a default.
-* **A truncated list says so.** Where the entry cap cuts a list short, the output says it was cut.
-* **Built for large sites.** One query per post type, a cap on all three queries, and a render cache that clears itself on content changes.
-* **No front-end credit link, and no dashboard advertising.**
+* **Simple to start, deep when you need it.** The settings screen opens on a **Basic** tab holding the nine decisions a sitemap cannot be built without. The rest is one tab away, in panels that open themselves when they hold anything but a default.
+* **Built for large sites.** One query per post type, a cap on every query, and a cache that clears itself when content changes. A list the cap cuts short says so.
+* **Japanese UI included.** Fully translated, delivered by WordPress.org as a language pack.
+* **Free.** No Pro version, no upsell, no account, and no credit link on your site.
 
 = What it lists =
 
@@ -51,24 +50,22 @@ It is a maintained replacement for **PS Auto Sitemap** (closed in 2022) and **WP
 * 27 CSS presets plus "no styling at all", for themes that would rather do it themselves.
 * A five-step text size slider on the Basic tab, for the one appearance question every site has.
 * Font size, line height, indent, link colour, underline and column count on top of the preset; an exact font size overrules the slider.
-* Bullets as discs, circles, squares, emoji, or an icon class such as Font Awesome, separately for top-level and nested items.
+* Bullets as discs, circles, squares, emoji or an icon class, separately for top and nested items.
 * Section and category labels as real `h2`–`h6` headings, which screen-reader users navigate by.
-* A class reference on the settings screen, so you can target the markup from the Customizer's Additional CSS or your theme.
+* A class reference on the settings screen, for your own CSS.
 
 = Migrating from PS Auto Sitemap or WP Sitemap Page =
 
-You can switch without editing the content of your sitemap page. None of either plugin's code is used here, only their documented interfaces. Both options are **off by default** — answering to another plugin's markup unasked is a surprise.
+Only their documented interfaces are reproduced; none of their code is used. Both options are **off by default**.
 
-* **From WP Sitemap Page** — recognises `[wp_sitemap_page]` and its `only` values. The shortcode is not claimed while WP Sitemap Page itself is active, so the two cannot fight over it.
-* **From PS Auto Sitemap** — recognises the `<!-- SITEMAP CONTENT REPLACE POINT -->` comment left in page content, and its stored settings can be read in with one button. They are read, never written.
+* **WP Sitemap Page** — `[wp_sitemap_page]` and its `only` values. Not claimed while WP Sitemap Page itself is active.
+* **PS Auto Sitemap** — the `<!-- SITEMAP CONTENT REPLACE POINT -->` comment, plus a one-button import of its stored settings, which are read and never written.
 
 = noindex integrations =
 
 Entries **individually** marked noindex can be left out, reading these with no setup: **Yoast SEO, Rank Math, SEO SIMPLE PACK, SEOPress, The SEO Framework, All in One SEO** and the **Cocoon** and **Avada** themes. Categories, tags and authors are read too, where the term or author is what is listed.
 
 A default applying to a whole post type, taxonomy or archive is **not** read. Those listings appear only because you chose them, and an SEO plugin's default — Yoast noindexes date archives out of the box — would otherwise empty a list you asked for.
-
-A password-protected entry never contributes an excerpt, whether or not it stays in the list. Its text is not for everybody, and this output is cached and shared.
 
 = Extending it =
 
@@ -87,37 +84,49 @@ Learn more: [Plugin details and developer reference](https://raplsworks.com/plug
 3. Go to **Settings → Rapls Sitemap** and choose what to list.
 4. Put `[rapls_sitemap]` on the page that should hold the sitemap, or add the **Sitemap** block.
 
-= Migrating from another sitemap plugin =
-
-1. Activate this plugin and deactivate the old one.
-2. Under **Advanced → Coming from another plugin**, switch on the option for the plugin you left.
-3. From PS Auto Sitemap, also use **Import from PS Auto Sitemap** at the foot of the screen. The design is matched to the nearest preset rather than recreated, so check the page afterwards.
-
 == Frequently Asked Questions ==
 
-= Is this the XML sitemap for search engines? =
+= Does this change my XML sitemap? =
 
-No. This builds the HTML page your visitors read. WordPress produces the XML sitemap itself at `wp-sitemap.xml`, untouched by this plugin.
+No. It builds the HTML page your visitors read. WordPress's `wp-sitemap.xml`, and any XML sitemap an SEO plugin produces, are left untouched.
+
+= How do I switch from PS Auto Sitemap or WP Sitemap Page? =
+
+1. Activate this plugin and deactivate the old one.
+2. Under **Advanced → Coming from another plugin**, switch on the option for the plugin you left. Your existing sitemap page keeps working as it is.
+3. From PS Auto Sitemap, also use **Import from PS Auto Sitemap** to bring its settings across. The design becomes the nearest preset, so check the page afterwards.
+
+= Can I choose what appears? =
+
+Yes: post types, depth, one branch, a date range, and exclusions by post, category, user, post type, taxonomy, password or noindex. Ordering, dates, excerpts and design are settings too.
+
+= Is it available in Japanese? =
+
+Yes. It is fully translated, and WordPress.org delivers the translation as a language pack when your site runs in Japanese.
+
+= Does it work with the block editor and the classic editor? =
+
+Yes. Use the Sitemap block in the block editor, or the `[rapls_sitemap]` shortcode anywhere shortcodes run, including the classic editor.
 
 = Can one placement show pages, posts, categories and authors together? =
 
-Yes, and that is what most sitemap pages want. Tick the sections you need and they appear in order, each under its own heading: `[rapls_sitemap sections="page,post,category,author,archive"]`
+Yes. Tick the sections you need and they appear in order under their own headings: `[rapls_sitemap sections="page,post,category,author,archive"]`
 
 = Can I list a navigation menu instead? =
 
-Yes. Choose **A navigation menu** as the source, or name one in a shortcode with `menu="global-nav"`. It is listed in its own order with its own labels, because that order is a decision somebody made. Several menus fit in one sitemap with `sections="menu:global-nav,menu:footer-nav"`.
+Yes. Choose **A navigation menu** as the source, or `menu="global-nav"` in a shortcode. It keeps the menu's own order and labels. Several fit in one sitemap: `sections="menu:global-nav,menu:footer-nav"`.
 
 = Can I list only the pages under one page? =
 
-Yes. Give **Limit to one branch** a page ID, or one of two words in a shortcode. `child_of="current"` resolves to whichever page it sits on, so one template works on staging and production alike. `child_of="parent"` resolves to the page above.
+Yes. Give **Limit to one branch** a page ID. In a shortcode, `child_of="current"` means the page it sits on and `child_of="parent"` the page above, so one template works everywhere.
 
 = Can I make a sitemap for one year? =
 
-Yes. Set a publication window with `date_after` and `date_before`. Both ends are inclusive and either can stand alone. The format is `YYYY`, `YYYY-MM` or `YYYY-MM-DD`; anything else, including a date that does not exist, is read as no limit.
+Yes. Set `date_after` and `date_before` as `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. Both ends are inclusive and either can stand alone; a date that does not exist is read as no limit.
 
 = Will it cope with a large site? =
 
-Yes, within a cap you set. A sitemap asks for everything at once, so the cap stops that query exhausting memory; it applies to the post, term and user queries alike and defaults to 2000. **A list that stops short always says so** — a silently short sitemap is worse than a slow one.
+Yes. Every query has a cap, 2000 by default, so a large site cannot exhaust memory. **A list that stops short always says so.**
 
 = Does it print a credit link on my site? =
 
@@ -137,6 +146,12 @@ The sitemap is a labelled `nav` landmark, and section and category labels can be
 
 == Changelog ==
 
+= 1.0.0 =
+* New directory name: Rapls Sitemap – HTML Sitemap & Post List. The slug, settings and shortcode are unchanged.
+* Rewritten readme.
+* A one-time review request on this plugin's own settings screen, seven days after activation and only once a sitemap has been shown. Any of its buttons dismisses it for good.
+* The sitemap output is exactly what 0.1.3 produced.
+
 = 0.1.3 =
 * Excluding a page need no longer take the pages under it. A tick box beside "Exclude post IDs" turns the cascade off; it stays on unless you untick it.
 * "Leave out noindexed entries" now reads Avada's per-page "Index Page" setting too.
@@ -149,8 +164,6 @@ The sitemap is a labelled `nav` landmark, and section and category labels can be
 
 == Upgrade Notice ==
 
-= 0.1.3 =
-Nothing changes on an existing site.
+= 1.0.0 =
+Your sitemap does not change. This release renames the listing and adds a one-time review request.
 
-= 0.1.2 =
-Nothing changes on an existing site until you move the new slider.

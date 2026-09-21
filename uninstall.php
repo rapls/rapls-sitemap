@@ -27,6 +27,7 @@ $rapls_sitemap_options = array(
 	// that still holds one, and uninstalling should leave nothing behind.
 	'rapls_sitemap_activated_at',
 	'rapls_sitemap_version',
+	'rapls_sitemap_review',
 );
 
 /**

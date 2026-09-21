@@ -25,6 +25,9 @@ define( 'RAPLS_SITEMAP_VERSION', 'test' );
 if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
 	define( 'HOUR_IN_SECONDS', 3600 );
 }
+if ( ! defined( 'DAY_IN_SECONDS' ) ) {
+	define( 'DAY_IN_SECONDS', 86400 );
+}
 
 spl_autoload_register( function ( $class ) {
 	$prefix = 'RaplsSitemap\\';
