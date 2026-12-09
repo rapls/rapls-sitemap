@@ -4,7 +4,7 @@ Contributors: rapls
 Donate link: https://buymeacoffee.com/rapls
 Tags: html sitemap, sitemap, table of contents, navigation, menu
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.0.0
 Requires PHP: 7.4
 License: GPL-2.0-or-later
